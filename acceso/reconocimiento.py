@@ -20,6 +20,7 @@ def identificar(img, config):
                                 model_name=config.modelo,
                                 detector_backend=config.detector,
                                 distance_metric=config.distancia,
+                                threshold=config.umbral,
                                 silent=True)
         return decidir(rostros, config.usuarios)
     except Exception as e:
