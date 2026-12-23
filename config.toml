@@ -9,10 +9,13 @@ distancia = "cosine"      # cosine, euclidean o euclidean_l2
 # esta distancia: si los cambias, mide otra vez con evaluar.py. Sin umbral, se usa el de DeepFace.
 umbral = 0.35
 
-# Mínimos que debe cumplir el rostro de cada foto al registrar con usuarios.py
+# Requisitos de las fotos al registrar con usuarios.py
 [registro]
 tamano_minimo = 80        # lado menor, en píxeles
 nitidez_minima = 40       # bájala si tu cámara rechaza fotos buenas
+# Distancia máxima entre las fotos de un mismo registro. Es mayor que 'umbral' porque aquí se
+# comparan pocas fotos. También depende del modelo y la distancia.
+umbral_misma_persona = 0.50
 
 # Usuarios de ejemplo del repo: carpeta = "nombre". Este archivo se sube a git: las
 # personas reales se registran con usuarios.py, que guarda sus nombres en my_db/usuarios.json.

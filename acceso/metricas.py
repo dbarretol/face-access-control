@@ -26,7 +26,7 @@ class Tasas:
 def puntuar(embeddings, personas, distancia):
     """Cada persona necesita al menos dos fotos, y hacen falta dos personas."""
     personas = np.asarray(personas)
-    matriz = _distancias(np.asarray(embeddings, dtype=float), distancia)
+    matriz = distancias(np.asarray(embeddings, dtype=float), distancia)
     np.fill_diagonal(matriz, np.inf)
     misma = personas[:, None] == personas[None, :]
     propia = np.where(misma, matriz, np.inf).min(axis=1)
@@ -62,7 +62,8 @@ def dividir(p_embeddings, personas, semilla=0):
     return (datos[en_ajuste], personas[en_ajuste]), (datos[~en_ajuste], personas[~en_ajuste])
 
 
-def _distancias(e, distancia):
+def distancias(e, distancia):
+    """Matriz de distancias entre todos los embeddings (uno por fila)."""
     if distancia in ('cosine', 'euclidean_l2'):
         e = e / np.linalg.norm(e, axis=1, keepdims=True)
     elif distancia != 'euclidean':

@@ -39,7 +39,9 @@ uv run usuarios.py listar
 uv run usuarios.py baja user008
 ```
 
-Los mínimos de tamaño y nitidez están en `config.toml`. Si copias fotos a mano en `my_db`, no se revisan.
+Tampoco se registra a nadie si las fotos no parecen de la misma persona, o si alguna ya se reconoce como otro usuario. Para renovar las fotos de alguien, primero dalo de baja.
+
+Los requisitos están en `config.toml`. Si copias fotos a mano en `my_db`, no se revisan.
 
 ## Tests
 
@@ -65,8 +67,8 @@ Compara modelos y, con 20 personas o más, calibra el umbral con la mitad y lo m
 | `authorize.py` | Programa principal |
 | `usuarios.py` | Registro, lista y baja de usuarios |
 | `evaluar.py` | Mide falsos rechazos e intrusos aceptados |
-| `config.toml` | Usuarios de ejemplo, mínimos de registro y modelo: Facenet512, detector RetinaFace y distancia coseno |
-| `acceso/` | Módulos: cámara, calidad de las fotos, reconocimiento, decisión, métricas, usuarios y configuración |
+| `config.toml` | Usuarios de ejemplo, requisitos de registro y modelo: Facenet512, detector RetinaFace y distancia coseno |
+| `acceso/` | Módulos: cámara, calidad e identidad de las fotos, reconocimiento, decisión, métricas, usuarios y configuración |
 | `tests/` | Tests automáticos |
 | `ejemplos/` | Fotos para probar el reconocimiento |
 | `main.ipynb` | Desarrollo de 2024 que llevó a `authorize.py`. Se conserva como referencia |
