@@ -1,4 +1,4 @@
-# URP VisionAuthorize
+# Face Access Control
 
 Control de acceso por reconocimiento facial con [DeepFace](https://github.com/serengil/deepface). Proyecto final de Deep Learning (URP, 2024).
 
