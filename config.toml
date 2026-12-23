@@ -1,0 +1,17 @@
+# Configuración de authorize.py
+
+[reconocimiento]
+base = "my_db"            # carpeta con una subcarpeta de fotos por usuario
+modelo = "Facenet"
+detector = "retinaface"
+distancia = "euclidean"   # cosine, euclidean o euclidean_l2
+
+# Lista de autorizados: carpeta = "nombre". Una carpeta que no esté aquí se deniega.
+[usuarios]
+user001 = "Scarlet"
+user002 = "Will"
+user003 = "Leonardo"
+user004 = "Gal"
+user005 = "Daniel"
+user006 = "Elijah"
+user007 = "David"

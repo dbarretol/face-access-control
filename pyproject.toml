@@ -23,6 +23,7 @@ dependencies = [
 ]
 
 [dependency-groups]
+dev = ["pytest>=8"]
 # Solo para main.ipynb y experimentos/: uv sync --group notebooks
 notebooks = [
     "ipykernel==6.29.4",
@@ -31,6 +32,10 @@ notebooks = [
     "scikit-learn",
     "boto3",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.uv]
 package = false
