@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 import usuarios
-from acceso import calidad
+from acceso import calidad, identidad
 
 FOTO = np.full((10, 10, 3), 127, 'uint8')
 
@@ -18,6 +18,7 @@ def base(tmp_path, monkeypatch):
                     "[usuarios]\nuser001='Ana'\n", encoding='utf-8')
     monkeypatch.setattr(usuarios, 'CONFIG', ruta)
     monkeypatch.setattr(calidad, 'revisar_foto', lambda foto, config: None)
+    monkeypatch.setattr(identidad, 'revisar_identidad', lambda fotos, config: None)
     return base
 
 
@@ -45,6 +46,13 @@ def test_una_foto_rechazada_no_registra_a_nadie(base, foto, capsys, monkeypatch)
     monkeypatch.setattr(calidad, 'revisar_foto', lambda f, c: next(motivos))
     assert usuarios.main(['registrar', 'Luis', foto, foto]) == 1
     assert 'una sola persona' in capsys.readouterr().out
+    assert [p.name for p in base.iterdir()] == ['user001']
+
+
+def test_identidad_rechazada_no_registra_a_nadie(base, foto, capsys, monkeypatch):
+    monkeypatch.setattr(identidad, 'revisar_identidad', lambda f, c: 'la foto 1 ya se reconoce como user001 (Ana)')
+    assert usuarios.main(['registrar', 'Luis', foto]) == 1
+    assert 'ya se reconoce como user001' in capsys.readouterr().out
     assert [p.name for p in base.iterdir()] == ['user001']
 
 
