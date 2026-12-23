@@ -1,8 +1,11 @@
 """Captura de la foto con la cámara web."""
+import time
+
 import cv2
 
 VENTANA = "Captura de imagen"
 ESC = 27
+PAUSA = 0.3   # segundos entre frames
 
 
 class ErrorCamara(Exception):
@@ -33,3 +36,22 @@ def capturar(cam):
                 return None
     finally:
         cv2.destroyAllWindows()
+
+
+def capturar_varios(cam, cantidad):
+    """Como capturar, pero devuelve el frame elegido y los siguientes, algo separados."""
+    primero = capturar(cam)
+    if primero is None:
+        return None
+    frames = [primero]
+    while len(frames) < cantidad:
+        # Se lee sin parar: la cámara guarda frames atrasados en un búfer
+        fin = time.monotonic() + PAUSA
+        while True:
+            ret, frame = cam.read()
+            if not ret:
+                raise ErrorCamara("Se perdió la cámara durante la captura.")
+            if time.monotonic() >= fin:
+                break
+        frames.append(frame)
+    return frames
