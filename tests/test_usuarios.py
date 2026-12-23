@@ -1,5 +1,4 @@
 import json
-import pickle
 
 import cv2
 import numpy as np
@@ -41,7 +40,9 @@ def test_alta_no_reutiliza_una_carpeta_existente(cargar):
     assert dar_de_alta(config, 'Luis', [FOTO]) == 'user010'
 
 
-@pytest.mark.parametrize('nombre, fotos', [('', [FOTO]), ('  ', [FOTO]), ('a\x00b', [FOTO]), ('ANA', [FOTO]), ('Luis', [])])
+@pytest.mark.parametrize('nombre, fotos', [
+    ('', [FOTO]), ('  ', [FOTO]), ('a\x00b', [FOTO]), ('ANA', [FOTO]), ('Luis', []),
+])
 def test_alta_invalida_no_deja_rastro(cargar, nombre, fotos):
     base, config = cargar()
     with pytest.raises(ErrorUsuarios):
@@ -61,13 +62,16 @@ def test_baja_borra_nombre_fotos_y_embeddings(cargar):
     base, config = cargar()
     dar_de_alta(config, 'Luis', [FOTO])
     _, config = cargar()
-    cache, rota = base / 'ds.pkl', base / 'rota.pkl'
-    cache.write_bytes(pickle.dumps([{'identity': 'b\\user001\\1.png'}, {'identity': 'b\\user002\\1.png'},
-                                    {'identity': 'b/user002/2.png'}]))
+    cache, rota, antigua = base / 'ds.npz', base / 'rota.npz', base / 'ds.pkl'
+    np.savez(cache, identity=['b\\user001\\1.png', 'b\\user002\\1.png', 'b/user002/2.png'],
+             embedding=[[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
     rota.write_bytes(b'nada')
+    antigua.write_bytes(b'nada')
     dar_de_baja(config, 'user002')
-    assert not (base / 'user002').exists() and not rota.exists()
-    assert pickle.loads(cache.read_bytes()) == [{'identity': 'b\\user001\\1.png'}]
+    assert not (base / 'user002').exists() and not rota.exists() and not antigua.exists()
+    with np.load(cache) as datos:
+        assert datos['identity'].tolist() == ['b\\user001\\1.png']
+        assert datos['embedding'].tolist() == [[1.0, 2.0]]
     assert json.loads((base / 'usuarios.json').read_text(encoding='utf-8')) == {}
 
 
@@ -93,7 +97,9 @@ def test_baja_no_toca_ejemplos_ni_otras_rutas(cargar, carpeta):
     assert (base / 'user001').is_dir()
 
 
-@pytest.mark.parametrize('texto', ['{', '[]', '{"../x": "Luis"}', '{"user002": ""}', '{"user002": 3}', '{"user001": "Otro"}'])
+@pytest.mark.parametrize('texto', [
+    '{', '[]', '{"../x": "Luis"}', '{"user002": ""}', '{"user002": 3}', '{"user001": "Otro"}',
+])
 def test_lista_local_invalida_no_carga(cargar, texto):
     base, _ = cargar()
     (base / 'usuarios.json').write_text(texto, encoding='utf-8')

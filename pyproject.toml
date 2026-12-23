@@ -4,29 +4,19 @@ version = "0.1.0"
 description = "Control de acceso por reconocimiento facial con DeepFace"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-# Versiones tomadas del entorno original (mayo de 2024).
 dependencies = [
-    "deepface",
-    "tensorflow==2.16.1",
-    # En Windows, tensorflow 2.16 es un paquete vacío que depende de este, y el
-    # lock multiplataforma de uv no lo detecta: sin esta línea no se instala.
-    "tensorflow-intel==2.16.1; sys_platform == 'win32'",
-    "tf-keras==2.16.0",
-    "keras==3.3.3",
-    "retina-face==0.0.17",
-    "mtcnn==0.1.1",
-    "numpy==1.26.4",
-    "opencv-python==4.9.0.80",
-    "pandas==2.2.2",
-    "pillow==10.3.0",
-    "setuptools==69.5.1",
+    # Versión exacta: al cambiarla hay que repetir evaluar.py y revisar los umbrales
+    "deepface==0.0.106",
+    "numpy",
+    "opencv-python",
+    "pandas",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff"]
 # Solo para main.ipynb y experimentos/: uv sync --group notebooks
 notebooks = [
-    "ipykernel==6.29.4",
+    "ipykernel",
     "matplotlib",
     "openpyxl",
     "scikit-learn",
@@ -39,6 +29,16 @@ pythonpath = ["."]
 
 [tool.uv]
 package = false
+# DeepFace pide el OpenCV sin ventanas, que ocupa la misma carpeta que opencv-python
+# y rompería la vista de la cámara. Con este marcador nunca se instala.
+override-dependencies = ["opencv-contrib-python-headless; sys_platform == 'never'"]
 
-[tool.uv.sources]
-deepface = { git = "https://github.com/serengil/deepface.git", rev = "44c8e022108920a95577b3838d317d90e0d80544" }
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.ipynb", "experimentos"]   # referencia de 2024
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "C4", "RET", "S", "SIM", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]   # assert es lo normal en los tests

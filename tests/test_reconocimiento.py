@@ -15,7 +15,8 @@ def test_usa_la_configuracion(deepface, umbral):
     assert identificar('foto', replace(CONFIG, umbral=umbral)).usuario == 'Ana'
     deepface.find.assert_called_once_with(
         img_path='foto', db_path='base', model_name='Facenet',
-        detector_backend='retinaface', distance_metric='euclidean', threshold=umbral, silent=True)
+        detector_backend='retinaface', distance_metric='euclidean', threshold=umbral, silent=True,
+        return_type='pandas')
 
 
 def test_un_error_de_deepface_deniega(deepface):

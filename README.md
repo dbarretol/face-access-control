@@ -49,7 +49,11 @@ Los requisitos están en `config.toml`. Si copias fotos a mano en `my_db`, no se
 uv run pytest
 ```
 
-No necesitan cámara ni descargan modelos.
+No necesitan cámara ni descargan modelos. Para revisar el código:
+
+```powershell
+uv run ruff check
+```
 
 ## Evaluación
 
@@ -58,7 +62,7 @@ uv run evaluar.py                    # con las fotos de my_db
 uv run evaluar.py C:\ruta\a\fotos    # otra carpeta, con una subcarpeta por persona
 ```
 
-Compara modelos y, con 20 personas o más, calibra el umbral con la mitad y lo mide con la otra. La primera vez usa mucha CPU (unos segundos por foto); después reutiliza `evaluacion.pkl`, que se guarda en la carpeta de fotos y contiene datos biométricos.
+Compara modelos y, con 20 personas o más, calibra el umbral con la mitad y lo mide con la otra. La primera vez usa mucha CPU (unos segundos por foto); después reutiliza `evaluacion.json`, que se guarda en la carpeta de fotos y contiene datos biométricos.
 
 ## Contenido
 
@@ -81,4 +85,4 @@ Los experimentos se conservan como referencia, sin salidas. Algunos usan rutas l
 
 ## Privacidad
 
-`my_db` (`user001` a `user006`) y `ejemplos` contienen fotos de personajes públicos usadas como ejemplo. Las fotos personales (`my_db/user007` y cualquier carpeta nueva), los nombres registrados (`my_db/usuarios.json`) y los embeddings (`.pkl`) están excluidos en `.gitignore`: no los subas. `authorize.py` no guarda en disco las fotos de la webcam.
+`my_db` (`user001` a `user006`) y `ejemplos` contienen fotos de personajes públicos usadas como ejemplo. Las fotos personales (`my_db/user007` y cualquier carpeta nueva), los nombres registrados (`my_db/usuarios.json`) y los embeddings (`.npz` y `evaluacion.json`) están excluidos en `.gitignore`: no los subas. `authorize.py` no guarda en disco las fotos de la webcam.

@@ -1,4 +1,4 @@
-import pickle
+import json
 
 import pytest
 
@@ -49,18 +49,26 @@ def test_recalcula_solo_lo_que_cambia(carpeta, deepface):
     deepface.extract_faces.reset_mock()
     assert len(registros(carpeta)) == 3
     assert deepface.extract_faces.call_count == 1
-    assert len(pickle.loads((carpeta / 'evaluacion.pkl').read_bytes())) == 3
+    assert len(json.loads((carpeta / 'evaluacion.json').read_bytes())) == 3
     registros(carpeta, ['Facenet', 'ArcFace'])
     assert deepface.extract_faces.call_count == 4
     registros(carpeta, detector='opencv')
     assert deepface.extract_faces.call_count == 7
 
 
+def test_no_mezcla_versiones_de_deepface(carpeta, deepface, monkeypatch):
+    registros(carpeta)
+    deepface.extract_faces.reset_mock()
+    monkeypatch.setattr(evaluar, 'VERSION', 'otra')
+    registros(carpeta)
+    assert deepface.extract_faces.call_count == 4
+
+
 def test_la_baja_borra_tambien_estos_embeddings(carpeta):
     from acceso.usuarios import _borrar_embeddings
     registros(carpeta)
     _borrar_embeddings(carpeta, 'user001')
-    quedan = pickle.loads((carpeta / 'evaluacion.pkl').read_bytes())
+    quedan = json.loads((carpeta / 'evaluacion.json').read_bytes())
     assert len(quedan) == 2 and all('user002' in r['identity'] for r in quedan)
 
 

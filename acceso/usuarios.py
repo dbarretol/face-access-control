@@ -3,16 +3,18 @@
 Los nombres se guardan en <base>/usuarios.json, que git ignora. Los usuarios de
 config.toml son los ejemplos del repo y no se modifican desde aquí.
 """
+import io
 import json
 import os
-import pickle
 import re
 import shutil
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import cv2
+import numpy as np
 
 ARCHIVO = 'usuarios.json'
+CACHE_EVALUACION = 'evaluacion.json'   # la crea evaluar.py
 CARPETA = re.compile(r'user(\d{3,})')
 
 
@@ -106,19 +108,38 @@ def _guardar_locales(base, locales):
 
 
 def _borrar_embeddings(base, carpeta):
-    """Quita al usuario de las cachés de DeepFace, sin recalcular las demás."""
+    """Quita al usuario de las cachés de DeepFace y de evaluar.py, sin recalcular las demás."""
+    # DeepFace usaba .pkl hasta que se actualizó a la 0.0.106: esos archivos ya no sirven
     for cache in base.glob('*.pkl'):
-        try:
-            registros = pickle.loads(cache.read_bytes())
-            quedan = [r for r in registros if re.split(r'[\\/]', r['identity'])[-2] != carpeta]
-        except OSError:
-            raise
-        except Exception:
-            # Caché ilegible: se borra entera y DeepFace la vuelve a crear
-            cache.unlink()
-            continue
-        if len(quedan) != len(registros):
-            _reemplazar(cache, pickle.dumps(quedan))
+        cache.unlink()
+    for patron, filtrar in (('*.npz', _filtrar_npz), (CACHE_EVALUACION, _filtrar_json)):
+        for cache in base.glob(patron):
+            datos = cache.read_bytes()
+            try:
+                quedan = filtrar(datos, carpeta)
+            except Exception:  # noqa: BLE001
+                # Caché ilegible: se borra entera y se vuelve a crear
+                cache.unlink()
+                continue
+            _reemplazar(cache, quedan)
+
+
+def _filtrar_npz(datos, carpeta):
+    """Las cachés .npz de DeepFace tienen una columna por array y una fila por foto."""
+    with np.load(io.BytesIO(datos), allow_pickle=False) as npz:
+        columnas = {nombre: npz[nombre] for nombre in npz.files}
+    quedan = np.array([_carpeta_de(ruta) != carpeta for ruta in columnas['identity'].tolist()], dtype=bool)
+    salida = io.BytesIO()
+    np.savez(salida, **{nombre: valores[quedan] for nombre, valores in columnas.items()})
+    return salida.getvalue()
+
+
+def _filtrar_json(datos, carpeta):
+    return json.dumps([r for r in json.loads(datos) if _carpeta_de(r['identity']) != carpeta]).encode()
+
+
+def _carpeta_de(ruta):
+    return PureWindowsPath(ruta).parent.name
 
 
 def _reemplazar(ruta, datos):

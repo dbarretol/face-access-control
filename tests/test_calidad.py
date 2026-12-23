@@ -26,6 +26,8 @@ def test_revisar_foto(deepface, foto, rostros, motivo):
     deepface.extract_faces.return_value = rostros
     resultado = revisar_foto(foto, CONFIG)
     assert resultado is None if motivo is None else motivo in resultado
+    # Debe detectar los rostros igual que DeepFace.find, que alinea por defecto
+    assert deepface.extract_faces.call_args.kwargs == {'detector_backend': 'retinaface'}
 
 
 def test_sin_rostro(deepface):

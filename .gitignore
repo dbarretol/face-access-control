@@ -13,6 +13,8 @@ my_db/user007/*
 my_ref_db/
 tmp/
 *.pkl
+*.npz
+evaluacion.json
 webcam_*.jpg
 my_tmp/
 *.xlsx
