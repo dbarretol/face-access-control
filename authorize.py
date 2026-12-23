@@ -3,8 +3,15 @@
 # Autor: David Barreto Lara
 #===========================================================
 #%% 1. LIBRERÍAS
+import logging
+import os
 from dataclasses import dataclass
 from pathlib import Path
+
+# Oculta los avisos informativos de TensorFlow, no los errores.
+# Tiene que ir antes de importar deepface
+os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '1')
+logging.getLogger('tensorflow').setLevel(logging.ERROR)
 
 import cv2
 from deepface import DeepFace
