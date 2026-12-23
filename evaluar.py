@@ -1,12 +1,14 @@
 """Mide la precisión con una carpeta de fotos: una subcarpeta por persona."""
 import argparse
-import pickle
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from importlib.metadata import version
 from pathlib import Path
 
 from acceso.configuracion import ErrorConfiguracion, cargar_configuracion
 from acceso.metricas import calibrar, dividir, medir, puntuar
+from acceso.usuarios import CACHE_EVALUACION
 
 CONFIG = Path(__file__).with_name('config.toml')
 MODELOS = ['Facenet', 'Facenet512', 'ArcFace']
@@ -14,6 +16,7 @@ DISTANCIAS = ['cosine', 'euclidean', 'euclidean_l2']
 EXTENSIONES = {'.png', '.jpg', '.jpeg'}
 MINIMO_PERSONAS = 20
 LOTE = 10
+VERSION = version('deepface')   # con otra versión, los embeddings pueden cambiar
 
 
 def procesar(rutas, detector, modelos):
@@ -22,9 +25,10 @@ def procesar(rutas, detector, modelos):
 
     registros = []
     for ruta in rutas:
-        registro = {'identity': str(ruta), 'firma': firma(ruta), 'detector': detector, 'rostros': 0, 'embeddings': {}}
+        registro = {'identity': str(ruta), 'firma': firma(ruta), 'detector': detector, 'version': VERSION,
+                    'rostros': 0, 'embeddings': {}}
         try:
-            rostros = DeepFace.extract_faces(str(ruta), detector_backend=detector)
+            rostros = DeepFace.extract_faces(str(ruta), detector_backend=detector, color_face='bgr')
         except ValueError:
             rostros = []
         registro['rostros'] = len(rostros)
@@ -38,32 +42,31 @@ def procesar(rutas, detector, modelos):
 
 def firma(ruta):
     datos = Path(ruta).stat()
-    return datos.st_size, datos.st_mtime_ns
+    return [datos.st_size, datos.st_mtime_ns]
 
 
 def obtener_registros(carpeta, detector, modelos, procesos):
     """Reutiliza lo ya calculado y guarda el avance.
 
-    La caché termina en .pkl y usa 'identity', como las de DeepFace: así git la
-    ignora y la baja de un usuario también borra sus embeddings de aquí.
+    La baja de un usuario (acceso/usuarios.py) también borra sus embeddings de aquí.
     """
-    cache = carpeta / 'evaluacion.pkl'
+    cache = carpeta / CACHE_EVALUACION
     previos = {}
     if cache.exists():
-        previos = {r['identity']: r for r in pickle.loads(cache.read_bytes())}
+        previos = {r['identity']: r for r in json.loads(cache.read_bytes())}
 
     rutas = sorted(p for p in carpeta.glob('*/*') if p.suffix.lower() in EXTENSIONES)
     listos, faltan = {}, []
     for ruta in rutas:
         r = previos.get(str(ruta))
-        if (r and r['firma'] == firma(ruta) and r['detector'] == detector
+        if (r and r['firma'] == firma(ruta) and r['detector'] == detector and r['version'] == VERSION
                 and (r['rostros'] != 1 or set(modelos) <= r['embeddings'].keys())):
             listos[str(ruta)] = r
         else:
             faltan.append(ruta)
 
     def guardar():
-        cache.write_bytes(pickle.dumps(list(listos.values())))
+        cache.write_text(json.dumps(list(listos.values())))
 
     if faltan:
         print(f"Procesando {len(faltan)} fotos...", flush=True)
@@ -83,7 +86,7 @@ def filtrar(registros):
     """Descarta fotos sin un único rostro y personas con menos de dos fotos útiles."""
     utiles = [r for r in registros if r['rostros'] == 1]
     personas = [Path(r['identity']).parent.name for r in utiles]
-    pares = [(r, p) for r, p in zip(utiles, personas) if personas.count(p) >= 2]
+    pares = [(r, p) for r, p in zip(utiles, personas, strict=True) if personas.count(p) >= 2]
     return [r for r, _ in pares], [p for _, p in pares]
 
 
@@ -92,7 +95,8 @@ def porcentaje(n, total):
 
 
 def mostrar(registros, personas, modelos, distancias, objetivo, umbral_por_defecto):
-    print(f"\n{'Modelo':<11}{'Distancia':<14}{'Umbral':>9}  {'Falsos rechazos':<20}{'Confundidos':<13}Intrusos aceptados")
+    print(f"\n{'Modelo':<11}{'Distancia':<14}{'Umbral':>9}  "
+          f"{'Falsos rechazos':<20}{'Confundidos':<13}Intrusos aceptados")
 
     def fila(modelo, distancia, umbral, t):
         print(f"{modelo:<11}{distancia:<14}{umbral:>9.3f}  {porcentaje(t.rechazados, t.fotos):<20}"
