@@ -1,13 +1,10 @@
-# Fotos y datos biométricos: nunca se suben
-*.jpg
-*.jpeg
-*.png
-*.webp
-*.pkl
-my_db/
+# Fotos personales, capturas de webcam y embeddings: nunca se suben
+my_db/user007/*
+!my_db/user007/*.txt
 my_ref_db/
-Tests/
 tmp/
+*.pkl
+webcam_*.jpg
 my_tmp/
 *.xlsx
 

@@ -19,7 +19,7 @@ La primera ejecución descarga los pesos de los modelos.
 
 ## Uso
 
-1. Crea una carpeta por usuario con sus fotos: `my_db/user001/1.png`, `my_db/user001/2.png`...
+1. Pon tus fotos en `my_db/user007` (`1.png`, `2.png`...) o crea una carpeta nueva por usuario. Si son personales, añade la carpeta nueva a `.gitignore`.
 2. Asigna un nombre a cada carpeta en `user_dict`, dentro de `authorize.py`.
 3. Ejecuta el programa desde la raíz del repo y presiona `s` para tomar la foto:
 
@@ -42,4 +42,4 @@ Los experimentos se conservan como referencia, sin salidas. Algunos usan rutas l
 
 ## Privacidad
 
-Las fotos, los embeddings (`.pkl`) y las capturas son datos biométricos. `.gitignore` los excluye: no los subas.
+`my_db` (`user001` a `user006`) y `Tests` contienen fotos de personajes públicos usadas como ejemplo. Las fotos personales (`my_db/user007`), las capturas de webcam y los embeddings (`.pkl`) están excluidos en `.gitignore`: no los subas.
