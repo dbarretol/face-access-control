@@ -26,6 +26,11 @@ def test_la_configuracion_del_repo_es_valida():
     RECONOCIMIENTO + 'umbral="0.3"\n[usuarios]\n',
     RECONOCIMIENTO + 'umbral=nan\n[usuarios]\n',
     RECONOCIMIENTO + '[usuarios]\n[registro]\nnitidez_minima=-1\n',
+    RECONOCIMIENTO + '[usuarios]\n[vida]\nactiva="no"\n',
+    RECONOCIMIENTO + '[usuarios]\n[vida]\nframes=0\n',
+    RECONOCIMIENTO + '[usuarios]\n[vida]\nframes=2.5\n',
+    RECONOCIMIENTO + '[usuarios]\n[vida]\nframes=2\nminimo_reales=3\n',
+    RECONOCIMIENTO + '[usuarios]\n[vida]\nminimo_reales=true\n',
 ])
 def test_rechaza_una_configuracion_invalida(tmp_path, texto):
     ruta = tmp_path / 'config.toml'
