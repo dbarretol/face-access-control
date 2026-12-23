@@ -20,6 +20,7 @@ class Configuracion:
     tamano_minimo: int = 80
     nitidez_minima: float = 40
     umbral: float | None = None   # None: el que trae DeepFace
+    umbral_misma_persona: float | None = None   # None: el mismo que umbral
     locales: dict[str, str] = field(default_factory=dict)
 
 
@@ -47,7 +48,7 @@ def cargar_configuracion(ruta):
     if not isinstance(registro, dict):
         raise ErrorConfiguracion(f"{ruta}: [registro] debe ser una sección")
     minimos = {}
-    for clave in ('tamano_minimo', 'nitidez_minima'):
+    for clave in ('tamano_minimo', 'nitidez_minima', 'umbral_misma_persona'):
         if clave in registro:
             minimos[clave] = _positivo(registro[clave], clave, f"{ruta} [registro]")
 
