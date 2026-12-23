@@ -61,6 +61,7 @@ def fotos_de_camara(cantidad, revisar):
 def registrar(config, args):
     # Se importa aquí para que listar y baja no carguen TensorFlow
     from acceso.calidad import revisar_foto
+    from acceso.identidad import revisar_identidad
 
     def revisar(foto):
         return revisar_foto(foto, config)
@@ -72,6 +73,11 @@ def registrar(config, args):
             return
     else:
         fotos = fotos_de_archivos(args.fotos, revisar)
+
+    print("Comprobando que las fotos son de una sola persona y que no está registrada...")
+    motivo = revisar_identidad(fotos, config)
+    if motivo:
+        raise ErrorUsuarios(f"No se registró a nadie: {motivo}")
     carpeta = dar_de_alta(config, args.nombre, fotos)
     print(f"{args.nombre} registrado en {carpeta} con {len(fotos)} foto(s)")
 
