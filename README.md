@@ -19,13 +19,27 @@ La primera ejecución descarga los pesos de los modelos.
 
 ## Uso
 
-1. Pon tus fotos en `my_db/user007` (`1.png`, `2.png`...) o crea una carpeta nueva por usuario. Usa fotos en las que salga una sola persona: se registran todos los rostros que aparezcan. Las carpetas nuevas quedan fuera de git.
-2. Asigna un nombre a cada carpeta en la sección `[usuarios]` de `config.toml`. Una carpeta sin nombre nunca se autoriza.
-3. Ejecuta el programa desde la raíz del repo y presiona `s` para tomar la foto (`q` o `Esc` para salir):
+1. Regístrate con la cámara o con fotos que ya tengas. Cada foto debe tener una sola persona, con el rostro nítido:
+
+```powershell
+uv run usuarios.py registrar "Ana" --camara 5
+uv run usuarios.py registrar "Ana" foto1.jpg foto2.jpg
+```
+
+2. Ejecuta el programa desde la raíz del repo y presiona `s` para tomar la foto (`q` o `Esc` para salir):
 
 ```powershell
 uv run authorize.py
 ```
+
+Para ver los usuarios o borrar a uno, con sus fotos y embeddings:
+
+```powershell
+uv run usuarios.py listar
+uv run usuarios.py baja user008
+```
+
+Los mínimos de tamaño y nitidez están en `config.toml`. Si copias fotos a mano en `my_db`, no se revisan.
 
 ## Tests
 
@@ -40,8 +54,9 @@ No necesitan cámara ni descargan modelos.
 | Ruta | Descripción |
 |---|---|
 | `authorize.py` | Programa principal |
-| `config.toml` | Usuarios autorizados y modelo: Facenet, detector RetinaFace y distancia euclidiana |
-| `acceso/` | Módulos: cámara, reconocimiento, decisión y configuración |
+| `usuarios.py` | Registro, lista y baja de usuarios |
+| `config.toml` | Usuarios de ejemplo, mínimos de registro y modelo: Facenet, detector RetinaFace y distancia euclidiana |
+| `acceso/` | Módulos: cámara, calidad de las fotos, reconocimiento, decisión, usuarios y configuración |
 | `tests/` | Tests automáticos |
 | `ejemplos/` | Fotos para probar el reconocimiento |
 | `main.ipynb` | Desarrollo de 2024 que llevó a `authorize.py`. Se conserva como referencia |
@@ -54,4 +69,4 @@ Los experimentos se conservan como referencia, sin salidas. Algunos usan rutas l
 
 ## Privacidad
 
-`my_db` (`user001` a `user006`) y `ejemplos` contienen fotos de personajes públicos usadas como ejemplo. Las fotos personales (`my_db/user007` y cualquier carpeta nueva) y los embeddings (`.pkl`) están excluidos en `.gitignore`: no los subas. `authorize.py` no guarda en disco las fotos de la webcam.
+`my_db` (`user001` a `user006`) y `ejemplos` contienen fotos de personajes públicos usadas como ejemplo. Las fotos personales (`my_db/user007` y cualquier carpeta nueva), los nombres registrados (`my_db/usuarios.json`) y los embeddings (`.pkl`) están excluidos en `.gitignore`: no los subas. `authorize.py` no guarda en disco las fotos de la webcam.

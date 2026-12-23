@@ -1,7 +1,9 @@
-"""Lectura de config.toml."""
+"""Lectura de config.toml y de los usuarios locales."""
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from acceso.usuarios import ErrorUsuarios, leer_locales
 
 
 class ErrorConfiguracion(Exception):
@@ -14,7 +16,10 @@ class Configuracion:
     modelo: str
     detector: str
     distancia: str
-    usuarios: dict[str, str]
+    usuarios: dict[str, str]   # todos los autorizados: config.toml y locales
+    tamano_minimo: int = 80
+    nitidez_minima: float = 40
+    locales: dict[str, str] = field(default_factory=dict)
 
 
 def cargar_configuracion(ruta):
@@ -33,7 +38,29 @@ def cargar_configuracion(ruta):
         valores[clave] = _texto(reconocimiento, clave, f"{ruta} [reconocimiento]")
     nombres = {carpeta: _texto(usuarios, carpeta, f"{ruta} [usuarios]") for carpeta in usuarios}
 
-    return Configuracion(**valores, usuarios=nombres)
+    registro = datos.get('registro', {})
+    if not isinstance(registro, dict):
+        raise ErrorConfiguracion(f"{ruta}: [registro] debe ser una sección")
+    minimos = {}
+    for clave in ('tamano_minimo', 'nitidez_minima'):
+        if clave in registro:
+            minimos[clave] = _positivo(registro[clave], clave, f"{ruta} [registro]")
+
+    try:
+        locales = leer_locales(valores['base'])
+    except ErrorUsuarios as e:
+        raise ErrorConfiguracion(str(e)) from e
+    repetidas = sorted(nombres.keys() & locales.keys())
+    if repetidas:
+        raise ErrorConfiguracion(f"Usuarios repetidos en {ruta} y en la lista local: {', '.join(repetidas)}")
+
+    return Configuracion(**valores, usuarios={**nombres, **locales}, locales=locales, **minimos)
+
+
+def _positivo(valor, clave, donde):
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not valor > 0:
+        raise ErrorConfiguracion(f"{donde}: '{clave}' debe ser un número mayor que cero")
+    return valor
 
 
 def _texto(seccion, clave, donde):

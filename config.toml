@@ -6,7 +6,14 @@ modelo = "Facenet"
 detector = "retinaface"
 distancia = "euclidean"   # cosine, euclidean o euclidean_l2
 
-# Lista de autorizados: carpeta = "nombre". Una carpeta que no esté aquí se deniega.
+# Mínimos que debe cumplir el rostro de cada foto al registrar con usuarios.py
+[registro]
+tamano_minimo = 80        # lado menor, en píxeles
+nitidez_minima = 40       # bájala si tu cámara rechaza fotos buenas
+
+# Usuarios de ejemplo del repo: carpeta = "nombre". Este archivo se sube a git: las
+# personas reales se registran con usuarios.py, que guarda sus nombres en my_db/usuarios.json.
+# Una carpeta sin nombre en ninguno de los dos se deniega.
 [usuarios]
 user001 = "Scarlet"
 user002 = "Will"
