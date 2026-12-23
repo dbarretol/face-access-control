@@ -1,4 +1,13 @@
 # Fotos personales, capturas de webcam y embeddings: nunca se suben
+# En my_db solo se versionan los ejemplos: cualquier carpeta nueva queda excluida
+my_db/*
+!my_db/user001/
+!my_db/user002/
+!my_db/user003/
+!my_db/user004/
+!my_db/user005/
+!my_db/user006/
+!my_db/user007/
 my_db/user007/*
 !my_db/user007/*.txt
 my_ref_db/

@@ -1,27 +1,24 @@
 #============================================================
-# PROGRAMA DE RECONOCIMIENTO DE USAURIOS AUTORIZADOS
+# PROGRAMA DE RECONOCIMIENTO DE USUARIOS AUTORIZADOS
 # Autor: David Barreto Lara
 #===========================================================
 #%% 1. LIBRERÍAS
-from deepface import DeepFace
-from datetime import datetime
+from dataclasses import dataclass
+from pathlib import Path
 
-import cv2, os
+import cv2
+from deepface import DeepFace
 
 
 #%% 2. VARIABLES GLOBALES
-detector_backends = ['opencv', 'retinaface','mtcnn', 'ssd', 'dlib', 'mediapipe', 'yolov8', 'centerface','skip']
-models = ['VGG-Face', 'Facenet', 'Facenet512', 'OpenFace', 'DeepFace', 'DeepID', 'Dlib', 'ArcFace', 'SFace', 'GhostFaceNet']
-distances=['cosine', 'euclidean', 'euclidean_l2']
-
-DET_BACK = detector_backends[1]
-MODEL = models[1]
-DISTANCE = distances[1]
+DET_BACK = 'retinaface'
+MODEL = 'Facenet'
+DISTANCE = 'euclidean'
 
 db_dir = 'my_db'
-target_dir = 'my_ref_db'
-tmp_dir='tmp'
+VENTANA = "Captura de imagen"
 
+# Solo los usuarios de esta lista pueden ser autorizados
 user_dict={'user001':'Scarlet',
            'user002':'Will',
            'user003':'Leonardo',
@@ -30,102 +27,106 @@ user_dict={'user001':'Scarlet',
            'user006':'Elijah',
            'user007':'David'}
 
+
+@dataclass(frozen=True)
+class Resultado:
+    autorizado: bool
+    motivo: str
+    usuario: str | None = None
+    distancia: float | None = None
+
+
 #%% 3. FUNCIONES
-def IdentifyFace(imgPath, dbPath):
+def IdentifyFace(img, dbPath):
+    """Compara una imagen (ruta o array BGR) con la base de usuarios.
+
+    Solo autoriza si hay exactamente un rostro y coincide con un usuario de
+    user_dict. Cualquier error deniega el acceso.
+    """
     try:
-        #Identificando persona
-        dfs = DeepFace.find(img_path=imgPath,
-                            db_path=dbPath, 
-                            model_name=MODEL, 
-                            detector_backend=DET_BACK, 
-                            distance_metric=DISTANCE)
+        # Un dataframe por cada rostro detectado en la imagen
+        dfs = DeepFace.find(img_path=img,
+                            db_path=dbPath,
+                            model_name=MODEL,
+                            detector_backend=DET_BACK,
+                            distance_metric=DISTANCE,
+                            silent=True)
     except Exception as e:
         print(f"Ocurrió un error al intentar identificar la cara: {e}")
-        return None    
-    
-    # Resultados de la verificación de rostros
-    ComparisonOutput= dfs[0]
+        return Resultado(False, "No se pudo verificar el rostro")
 
-    # Si el dataframe está vacío, devolver "Usuario no autorizado"
-    if ComparisonOutput.empty:
-        return "Usuario no autorizado"
+    if len(dfs) != 1:
+        return Resultado(False, f"Debe haber un solo rostro y se detectaron {len(dfs)}")
 
-    # Ubicando el registro con menor valor de distance
-    idx = ComparisonOutput['distance'].idxmin()
+    coincidencias = dfs[0]
+    if coincidencias.empty:
+        return Resultado(False, "Usuario no autorizado")
 
-    # Obteniendo el "user" correspondiente
-    userPath = ComparisonOutput.loc[idx, 'identity']
+    # Registro con menor distancia. Su carpeta identifica al usuario
+    mejor = coincidencias.loc[coincidencias['distance'].idxmin()]
+    tag = Path(mejor['identity']).parent.name
+    distancia = float(mejor['distance'])
 
-    # Encontrando el nombre correspondiente
-    tag = userPath.split('\\')[1]
-    return user_dict[tag]
-    
+    if tag not in user_dict:
+        return Resultado(False, f"La carpeta '{tag}' no está en user_dict", distancia=distancia)
+
+    return Resultado(True, "Usuario autorizado", user_dict[tag], distancia)
+
 
 def captura_imagen(cam):
-    # Verifica si la carpeta 'tmp' existe y la crea si no
-    if not os.path.exists('tmp'):
-        os.makedirs('tmp')
-    
-    # Crea una ventana de visualización
-    cv2.namedWindow("Captura de imagen")
+    """Muestra la cámara y devuelve el frame elegido, o None si se cancela.
 
-    print(f"Mire fijamente a la cámara y sonria...")
+    La imagen se queda en memoria: nunca se guarda en disco.
+    """
+    cv2.namedWindow(VENTANA)
+    print("Mire fijamente a la cámara. Presione 's' para tomar la foto o 'q' para salir.")
 
-    # Muestra la imagen de la cámara en la ventana hasta que se presione la tecla 's'
-    while True:
-        ret, frame = cam.read()
-        if not ret:
-            print("No se pudo leer un frame de la cámara. Por favor, verifica que tu cámara esté funcionando correctamente.")
-            return None, None
-        cv2.imshow("Captura de imagen", frame)
+    try:
+        while True:
+            ret, frame = cam.read()
+            if not ret:
+                raise RuntimeError("No se pudo leer la cámara. Verifica que esté conectada y libre.")
+            cv2.imshow(VENTANA, frame)
 
-        now = datetime.now()
-        timestamp = now.strftime("%Y%m%d_%H%M%S")
+            tecla = cv2.waitKey(1) & 0xFF
+            if tecla == ord('s'):
+                print("Captura tomada exitosamente.....")
+                return frame
+            # 27 = Esc. También se cancela al cerrar la ventana
+            if tecla in (ord('q'), 27) or cv2.getWindowProperty(VENTANA, cv2.WND_PROP_VISIBLE) < 1:
+                return None
+    finally:
+        cv2.destroyAllWindows()
 
-        # Si se presiona la tecla 's', se guarda la imagen y se sale del bucle
-        if cv2.waitKey(1) & 0xFF == ord('s'):
-            img_path = f'tmp/capture_{timestamp}.jpg'
-            cv2.imwrite(img_path, frame)
-            print("Captura tomada exitosamente.....")
-            break
 
-    # Cierra la ventana de visualización
-    cv2.destroyAllWindows()
+def main():
+    cam = cv2.VideoCapture(0)
+    try:
+        while True:
+            frame = captura_imagen(cam)
+            if frame is None:
+                print("Captura cancelada")
+                break
 
-    # Devuelve la ruta de la imagen guardada
-    return img_path, frame
+            print("Verificando... (la primera vez puede tardar varios minutos)")
+            resultado = IdentifyFace(frame, db_dir)
+
+            print("###############################################")
+            if resultado.autorizado:
+                print(f"\t\tBienvenido {resultado.usuario}")
+            else:
+                print(f"Acceso denegado. {resultado.motivo}")
+            print("###############################################")
+
+            respuesta = input("¿Desea realizar otro reconocimiento? (s/n): ")
+            if respuesta.strip().lower() != 's':
+                break
+    except RuntimeError as e:
+        print(e)
+    finally:
+        cam.release()
+
 
 #%% PROGRAMA PRINCIPAL
 if __name__ == "__main__":
-    # Inicializa la cámara
-    cam = cv2.VideoCapture(0)
-
-    while True:
-        try:
-            # Captura las imágenes
-            my_image, frame = captura_imagen(cam)
-            
-            FaceUser = IdentifyFace(my_image, db_dir)
-            #print(FaceUser)
-
-            print("###############################################")
-            if FaceUser is None:
-                # Si la verificación falla, nunca se autoriza
-                print("No se pudo verificar el rostro. Acceso denegado")
-            elif FaceUser=='Usuario no autorizado':
-                print("Usted no esta autorizado")
-            else:
-                print(f"\t\tBienvenido {FaceUser}")
-            print("###############################################")
-
-            # Pregunta al usuario si desea realizar otro reconocimiento
-            respuesta = input("¿Desea realizar otro reconocimiento? (s/n): ")
-            if respuesta.lower() != 's':
-                break
-
-        except Exception as e:
-            print(f"Ocurrió un error: {e}")
-            break
-
-    # Cierra la cámara
-    cam.release()
+    main()
