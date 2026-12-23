@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pandas as pd
 import pytest
 
@@ -7,12 +9,13 @@ from acceso.reconocimiento import identificar
 CONFIG = Configuracion('base', 'Facenet', 'retinaface', 'euclidean', {'user001': 'Ana'})
 
 
-def test_usa_la_configuracion(deepface):
+@pytest.mark.parametrize('umbral', [None, 0.35])
+def test_usa_la_configuracion(deepface, umbral):
     deepface.find.return_value = [pd.DataFrame({'identity': ['base/user001/1.png'], 'distance': [1.0]})]
-    assert identificar('foto', CONFIG).usuario == 'Ana'
+    assert identificar('foto', replace(CONFIG, umbral=umbral)).usuario == 'Ana'
     deepface.find.assert_called_once_with(
         img_path='foto', db_path='base', model_name='Facenet',
-        detector_backend='retinaface', distance_metric='euclidean', silent=True)
+        detector_backend='retinaface', distance_metric='euclidean', threshold=umbral, silent=True)
 
 
 def test_un_error_de_deepface_deniega(deepface):

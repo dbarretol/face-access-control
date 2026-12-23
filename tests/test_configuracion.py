@@ -22,6 +22,10 @@ def test_la_configuracion_del_repo_es_valida():
     RECONOCIMIENTO.replace('modelo="m"\n', '') + '[usuarios]\n',
     RECONOCIMIENTO + '[usuarios]\nuser001=""\n',
     RECONOCIMIENTO + '[usuarios]\nuser001=7\n',
+    RECONOCIMIENTO + 'umbral=0\n[usuarios]\n',
+    RECONOCIMIENTO + 'umbral="0.3"\n[usuarios]\n',
+    RECONOCIMIENTO + 'umbral=nan\n[usuarios]\n',
+    RECONOCIMIENTO + '[usuarios]\n[registro]\nnitidez_minima=-1\n',
 ])
 def test_rechaza_una_configuracion_invalida(tmp_path, texto):
     ruta = tmp_path / 'config.toml'
