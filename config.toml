@@ -2,9 +2,12 @@
 
 [reconocimiento]
 base = "my_db"            # carpeta con una subcarpeta de fotos por usuario
-modelo = "Facenet"
+modelo = "Facenet512"
 detector = "retinaface"
-distancia = "euclidean"   # cosine, euclidean o euclidean_l2
+distancia = "cosine"      # cosine, euclidean o euclidean_l2
+# Distancia máxima para autorizar: más bajo es más estricto. Solo vale para este modelo y
+# esta distancia: si los cambias, mide otra vez con evaluar.py. Sin umbral, se usa el de DeepFace.
+umbral = 0.35
 
 # Mínimos que debe cumplir el rostro de cada foto al registrar con usuarios.py
 [registro]

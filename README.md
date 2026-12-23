@@ -49,14 +49,24 @@ uv run pytest
 
 No necesitan cámara ni descargan modelos.
 
+## Evaluación
+
+```powershell
+uv run evaluar.py                    # con las fotos de my_db
+uv run evaluar.py C:\ruta\a\fotos    # otra carpeta, con una subcarpeta por persona
+```
+
+Compara modelos y, con 20 personas o más, calibra el umbral con la mitad y lo mide con la otra. La primera vez usa mucha CPU (unos segundos por foto); después reutiliza `evaluacion.pkl`, que se guarda en la carpeta de fotos y contiene datos biométricos.
+
 ## Contenido
 
 | Ruta | Descripción |
 |---|---|
 | `authorize.py` | Programa principal |
 | `usuarios.py` | Registro, lista y baja de usuarios |
-| `config.toml` | Usuarios de ejemplo, mínimos de registro y modelo: Facenet, detector RetinaFace y distancia euclidiana |
-| `acceso/` | Módulos: cámara, calidad de las fotos, reconocimiento, decisión, usuarios y configuración |
+| `evaluar.py` | Mide falsos rechazos e intrusos aceptados |
+| `config.toml` | Usuarios de ejemplo, mínimos de registro y modelo: Facenet512, detector RetinaFace y distancia coseno |
+| `acceso/` | Módulos: cámara, calidad de las fotos, reconocimiento, decisión, métricas, usuarios y configuración |
 | `tests/` | Tests automáticos |
 | `ejemplos/` | Fotos para probar el reconocimiento |
 | `main.ipynb` | Desarrollo de 2024 que llevó a `authorize.py`. Se conserva como referencia |

@@ -19,6 +19,7 @@ class Configuracion:
     usuarios: dict[str, str]   # todos los autorizados: config.toml y locales
     tamano_minimo: int = 80
     nitidez_minima: float = 40
+    umbral: float | None = None   # None: el que trae DeepFace
     locales: dict[str, str] = field(default_factory=dict)
 
 
@@ -38,6 +39,10 @@ def cargar_configuracion(ruta):
         valores[clave] = _texto(reconocimiento, clave, f"{ruta} [reconocimiento]")
     nombres = {carpeta: _texto(usuarios, carpeta, f"{ruta} [usuarios]") for carpeta in usuarios}
 
+    umbral = reconocimiento.get('umbral')
+    if umbral is not None:
+        _positivo(umbral, 'umbral', f"{ruta} [reconocimiento]")
+
     registro = datos.get('registro', {})
     if not isinstance(registro, dict):
         raise ErrorConfiguracion(f"{ruta}: [registro] debe ser una sección")
@@ -54,7 +59,8 @@ def cargar_configuracion(ruta):
     if repetidas:
         raise ErrorConfiguracion(f"Usuarios repetidos en {ruta} y en la lista local: {', '.join(repetidas)}")
 
-    return Configuracion(**valores, usuarios={**nombres, **locales}, locales=locales, **minimos)
+    return Configuracion(**valores, usuarios={**nombres, **locales}, locales=locales,
+                         umbral=umbral, **minimos)
 
 
 def _positivo(valor, clave, donde):
