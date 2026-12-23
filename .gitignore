@@ -1,0 +1,22 @@
+# Fotos y datos biométricos: nunca se suben
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.pkl
+my_db/
+my_ref_db/
+Tests/
+tmp/
+my_tmp/
+*.xlsx
+
+# Credenciales
+.env
+*.pem
+*accessKeys*.csv
+
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/

@@ -1,0 +1,19 @@
+# Python 3.11 o 3.12. Versiones tomadas del entorno original (mayo de 2024).
+deepface @ git+https://github.com/serengil/deepface.git@44c8e022108920a95577b3838d317d90e0d80544
+tensorflow==2.16.1
+tf-keras==2.16.0
+keras==3.3.3
+retina-face==0.0.17
+mtcnn==0.1.1
+numpy==1.26.4
+opencv-python==4.9.0.80
+pandas==2.2.2
+pillow==10.3.0
+setuptools==69.5.1
+
+# Notebooks (no estaban en el requirements original)
+ipykernel==6.29.4
+matplotlib
+openpyxl
+scikit-learn
+boto3
