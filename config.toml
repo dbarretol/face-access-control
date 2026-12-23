@@ -9,6 +9,12 @@ distancia = "cosine"      # cosine, euclidean o euclidean_l2
 # esta distancia: si los cambias, mide otra vez con evaluar.py. Sin umbral, se usa el de DeepFace.
 umbral = 0.35
 
+# Prueba de vida: rechaza fotos y pantallas puestas delante de la cámara
+[vida]
+activa = true
+frames = 3                # se toman seguidos; más frames, más lento
+minimo_reales = 2         # cuántos deben parecer reales. El primero, siempre
+
 # Requisitos de las fotos al registrar con usuarios.py
 [registro]
 tamano_minimo = 80        # lado menor, en píxeles

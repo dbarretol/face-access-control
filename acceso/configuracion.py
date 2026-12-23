@@ -21,6 +21,9 @@ class Configuracion:
     nitidez_minima: float = 40
     umbral: float | None = None   # None: el que trae DeepFace
     umbral_misma_persona: float | None = None   # None: el mismo que umbral
+    vida: bool = True
+    vida_frames: int = 3
+    vida_minimo: int = 2   # frames reales necesarios; el primero siempre debe serlo
     locales: dict[str, str] = field(default_factory=dict)
 
 
@@ -52,6 +55,8 @@ def cargar_configuracion(ruta):
         if clave in registro:
             minimos[clave] = _positivo(registro[clave], clave, f"{ruta} [registro]")
 
+    vida = _vida(datos.get('vida', {}), f"{ruta} [vida]")
+
     try:
         locales = leer_locales(valores['base'])
     except ErrorUsuarios as e:
@@ -61,7 +66,20 @@ def cargar_configuracion(ruta):
         raise ErrorConfiguracion(f"Usuarios repetidos en {ruta} y en la lista local: {', '.join(repetidas)}")
 
     return Configuracion(**valores, usuarios={**nombres, **locales}, locales=locales,
-                         umbral=umbral, **minimos)
+                         umbral=umbral, **minimos, **vida)
+
+
+def _vida(seccion, donde):
+    if not isinstance(seccion, dict):
+        raise ErrorConfiguracion(f"{donde} debe ser una sección")
+    activa = seccion.get('activa', Configuracion.vida)
+    frames = seccion.get('frames', Configuracion.vida_frames)
+    minimo = seccion.get('minimo_reales', Configuracion.vida_minimo)
+    if not isinstance(activa, bool):
+        raise ErrorConfiguracion(f"{donde}: 'activa' debe ser true o false")
+    if type(frames) is not int or type(minimo) is not int or not 1 <= minimo <= frames <= 10:
+        raise ErrorConfiguracion(f"{donde}: 'frames' va de 1 a 10 y 'minimo_reales' de 1 a 'frames'")
+    return {'vida': activa, 'vida_frames': frames, 'vida_minimo': minimo}
 
 
 def _positivo(valor, clave, donde):

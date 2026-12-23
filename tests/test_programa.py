@@ -4,7 +4,7 @@ import pytest
 
 import authorize
 from acceso import camara
-from acceso.configuracion import ErrorConfiguracion
+from acceso.configuracion import Configuracion, ErrorConfiguracion
 from acceso.decision import Resultado
 
 
@@ -22,16 +22,23 @@ class Camara:
 
 @pytest.fixture
 def ejecutar(monkeypatch, capsys):
-    def _ejecutar(teclas=(), respuestas=('n',), resultado=None, funciona=True, visible=1):
+    def _ejecutar(teclas=(), respuestas=('n',), resultado=None, funciona=True, visible=1, al_verificar=None):
         cam, llamadas, cierres = Camara(funciona), [], []
         teclas, respuestas = iter(teclas), iter(respuestas)
+
+        def verificar(frames, config):
+            llamadas.append(frames)
+            if al_verificar:
+                al_verificar(frames)
+            return resultado
+
         monkeypatch.setattr(authorize.cv2, 'VideoCapture', lambda i: cam)
         monkeypatch.setattr(camara.cv2, 'namedWindow', lambda *a: None)
         monkeypatch.setattr(camara.cv2, 'imshow', lambda *a: None)
         monkeypatch.setattr(camara.cv2, 'destroyAllWindows', lambda: cierres.append(1))
         monkeypatch.setattr(camara.cv2, 'waitKey', lambda ms: next(teclas))
         monkeypatch.setattr(camara.cv2, 'getWindowProperty', lambda *a: visible)
-        monkeypatch.setattr(authorize, 'identificar', lambda f, c: llamadas.append(f) or resultado)
+        monkeypatch.setattr(authorize, 'verificar', verificar)
         monkeypatch.setattr('builtins.input', lambda texto: next(respuestas))
         codigo = authorize.main()
         assert cam.liberada and cierres
@@ -47,6 +54,16 @@ NO = Resultado(False, 'Usuario no autorizado')
 def test_da_la_bienvenida(ejecutar):
     codigo, llamadas, salida = ejecutar([255, S], resultado=OK)
     assert (codigo, llamadas) == (0, 1) and 'Bienvenido Ana' in salida
+
+
+@pytest.mark.parametrize('activa, frames', [(True, 3), (False, 1)])
+def test_toma_los_frames_de_la_prueba_de_vida(monkeypatch, ejecutar, activa, frames):
+    config = Configuracion('b', 'm', 'd', 'x', {}, vida=activa)
+    recibidos = []
+    monkeypatch.setattr(authorize, 'cargar_configuracion', lambda ruta: config)
+    monkeypatch.setattr(camara, 'PAUSA', 0)
+    ejecutar([S], resultado=OK, al_verificar=recibidos.extend)
+    assert len(recibidos) == frames
 
 
 def test_deniega(ejecutar):

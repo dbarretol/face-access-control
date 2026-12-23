@@ -7,9 +7,9 @@ from pathlib import Path
 
 import cv2
 
-from acceso.camara import ErrorCamara, capturar
+from acceso.camara import ErrorCamara, capturar_varios
 from acceso.configuracion import ErrorConfiguracion, cargar_configuracion
-from acceso.reconocimiento import identificar
+from acceso.verificacion import verificar
 
 CONFIG = Path(__file__).with_name('config.toml')
 
@@ -24,13 +24,13 @@ def main():
     cam = cv2.VideoCapture(0)
     try:
         while True:
-            frame = capturar(cam)
-            if frame is None:
+            frames = capturar_varios(cam, config.vida_frames if config.vida else 1)
+            if frames is None:
                 print("Captura cancelada")
                 return 0
 
             print("Verificando... (la primera vez puede tardar varios minutos)")
-            resultado = identificar(frame, config)
+            resultado = verificar(frames, config)
 
             print("###############################################")
             if resultado.autorizado:
