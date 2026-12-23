@@ -1,15 +1,14 @@
 """Búsqueda del rostro en la base de usuarios con DeepFace."""
-import logging
-import os
-
-# Oculta los avisos informativos de TensorFlow, no los errores.
-# Tiene que ir antes de importar deepface
-os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '1')
-logging.getLogger('tensorflow').setLevel(logging.ERROR)
+import sys
 
 from deepface import DeepFace
 
 from acceso.decision import Resultado, decidir
+
+# DeepFace imprime emojis. En Windows, si la salida se redirige a un archivo, eso
+# lanza un error que acabaría denegando el acceso
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(errors='replace')
 
 
 def identificar(img, config):
@@ -23,6 +22,6 @@ def identificar(img, config):
                                 threshold=config.umbral,
                                 silent=True)
         return decidir(rostros, config.usuarios)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Ocurrió un error al intentar identificar la cara: {e}")
         return Resultado(False, "No se pudo verificar el rostro")
