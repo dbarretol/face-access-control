@@ -61,7 +61,8 @@ def _ya_registrada(fotos, config):
                                            detector_backend=config.detector,
                                            distance_metric=config.distancia,
                                            threshold=config.umbral,
-                                           silent=True):
+                                           silent=True,
+                                           return_type='pandas'):
             if not coincidencias.empty:
                 mejor = coincidencias.loc[coincidencias['distance'].idxmin()]
                 carpeta = PureWindowsPath(mejor['identity']).parent.name

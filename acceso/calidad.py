@@ -9,7 +9,8 @@ LADO = 160
 def revisar_foto(img, config):
     """Devuelve el motivo por el que se rechaza la foto (array BGR), o None si sirve."""
     try:
-        rostros = DeepFace.extract_faces(img, detector_backend=config.detector, align=False)
+        # Con los mismos ajustes que DeepFace.find: sin alinear, a veces detecta menos rostros
+        rostros = DeepFace.extract_faces(img, detector_backend=config.detector)
     except ValueError:
         # DeepFace lanza ValueError cuando no encuentra ningún rostro
         return "no se detectó ningún rostro"

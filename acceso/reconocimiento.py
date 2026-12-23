@@ -20,7 +20,8 @@ def identificar(img, config):
                                 detector_backend=config.detector,
                                 distance_metric=config.distancia,
                                 threshold=config.umbral,
-                                silent=True)
+                                silent=True,
+                                return_type='pandas')
         return decidir(rostros, config.usuarios)
     except Exception as e:  # noqa: BLE001
         print(f"Ocurrió un error al intentar identificar la cara: {e}")
