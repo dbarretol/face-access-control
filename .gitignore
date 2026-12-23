@@ -15,6 +15,7 @@ tmp/
 *.pkl
 *.npz
 evaluacion.json
+vida.csv
 webcam_*.jpg
 my_tmp/
 *.xlsx

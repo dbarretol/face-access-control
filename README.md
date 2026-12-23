@@ -4,7 +4,7 @@ Control de acceso por reconocimiento facial con [DeepFace](https://github.com/se
 
 El programa toma una foto con la cámara web, la compara con los usuarios registrados en `my_db` y responde si la persona está autorizada. Si no puede verificar el rostro, o hay más de uno, deniega el acceso.
 
-> Proyecto académico. No tiene prueba de vida: una foto de un usuario autorizado podría engañarlo.
+> Proyecto académico. Incluye una prueba de vida básica contra fotos y pantallas, sin medir todavía con ataques reales: no lo uses como sistema de seguridad.
 
 ## Instalación
 
@@ -64,6 +64,15 @@ uv run evaluar.py C:\ruta\a\fotos    # otra carpeta, con una subcarpeta por pers
 
 Compara modelos y, con 20 personas o más, calibra el umbral con la mitad y lo mide con la otra. La primera vez usa mucha CPU (unos segundos por foto); después reutiliza `evaluacion.json`, que se guarda en la carpeta de fotos y contiene datos biométricos.
 
+Para medir la prueba de vida con tu cámara, poniendo delante a una persona o un ataque:
+
+```powershell
+uv run medir_vida.py real        # también: papel, pantalla o video
+uv run medir_vida.py resumen
+```
+
+Los resultados se acumulan en `vida.csv`, sin imágenes. La prueba se ajusta o se desactiva en la sección `[vida]` de `config.toml`.
+
 ## Contenido
 
 | Ruta | Descripción |
@@ -71,8 +80,9 @@ Compara modelos y, con 20 personas o más, calibra el umbral con la mitad y lo m
 | `authorize.py` | Programa principal |
 | `usuarios.py` | Registro, lista y baja de usuarios |
 | `evaluar.py` | Mide falsos rechazos e intrusos aceptados |
+| `medir_vida.py` | Mide la prueba de vida con la cámara |
 | `config.toml` | Usuarios de ejemplo, requisitos de registro y modelo: Facenet512, detector RetinaFace y distancia coseno |
-| `acceso/` | Módulos: cámara, calidad e identidad de las fotos, reconocimiento, decisión, métricas, usuarios y configuración |
+| `acceso/` | Módulos: cámara, calidad e identidad de las fotos, reconocimiento, prueba de vida, verificación, decisión, métricas, usuarios y configuración |
 | `tests/` | Tests automáticos |
 | `ejemplos/` | Fotos para probar el reconocimiento |
 | `main.ipynb` | Desarrollo de 2024 que llevó a `authorize.py`. Se conserva como referencia |
